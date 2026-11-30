@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type Dispatch } from 'react';
+import { useCallback, useRef, useState, type Dispatch, type RefObject } from 'react';
 import type { Connection } from '@xyflow/react';
 import { exampleWorkflow } from '../../../shared/example-workflow.ts';
 import largeWorkflow from '../../../shared/large-workflow.json' with { type: 'json' };
@@ -22,9 +22,10 @@ type EditingOptions = {
   editable: boolean;
   undoCount: number;
   dispatchHistory: Dispatch<WorkflowHistoryAction>;
+  paneRef: RefObject<HTMLElement | null>;
 };
 
-export function useWorkflowEditing({ workflow, workflowId, editable, undoCount, dispatchHistory }: EditingOptions) {
+export function useWorkflowEditing({ workflow, workflowId, editable, undoCount, dispatchHistory, paneRef }: EditingOptions) {
   const [selection, setSelection] = useState<Selection>(null);
   const [graphError, setGraphError] = useState('');
   const [nextStepNumber, setNextStepNumber] = useState(1);
@@ -42,7 +43,7 @@ export function useWorkflowEditing({ workflow, workflowId, editable, undoCount, 
     dispatchHistory({ type: 'undo' });
     setGraphError('');
   }, [canUndo, dispatchHistory]);
-  useUndoShortcut(canUndo, undo);
+  useUndoShortcut(canUndo, undo, paneRef);
 
   const setGraph = useCallback((instance: GraphInstance) => {
     graph.current = instance;

@@ -8,8 +8,8 @@ const emptyWorkflow: Workflow = { steps: [], connections: [] };
 const saveDelayMs = 550;
 const pollIntervalMs = 2000;
 
-export function useWorkflowSession() {
-  const [workflowId, setWorkflowId] = useState<WorkflowId>('example');
+export function useWorkflowSession(initialWorkflowId: WorkflowId = 'example') {
+  const [workflowId, setWorkflowId] = useState<WorkflowId>(initialWorkflowId);
   const [history, dispatchHistory] = useReducer(workflowHistoryReducer, emptyWorkflow, createWorkflowHistory);
   const [saved, setSaved] = useState<LoadedWorkflow | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -115,6 +115,18 @@ export function useWorkflowSession() {
     return true;
   }
 
+  async function prepareClose(): Promise<boolean> {
+    if (busy.current || conflictVersion || isSwitching) return false;
+    if (!dirty) return true;
+    if (!saved || !analysis.schedule) return false;
+    setIsSwitching(true);
+    try {
+      return await saveSnapshot(saved, workflow);
+    } finally {
+      setIsSwitching(false);
+    }
+  }
+
   function keepMine() {
     if (!saved || !conflictVersion) return;
     // Save against the version the conflict reported. If someone writes
@@ -156,7 +168,7 @@ export function useWorkflowSession() {
     analysis, history, dispatchHistory, saveStatus, loadError, saveError,
     conflict: Boolean(conflictVersion), isSaving, isSwitching,
     canSwitch: !conflictVersion && !isSaving && !isSwitching && (!dirty || Boolean(analysis.schedule)),
-    switchWorkflow, retryLoad, loadLatest, keepMine,
+    switchWorkflow, prepareClose, retryLoad, loadLatest, keepMine,
     retrySave: () => setSaveError(''),
   };
 }

@@ -80,8 +80,7 @@ const malformedWorkflowResponses = [
     ['non-JSON response', '<html>Unexpected error page</html>'],
 ] as const;
 
-test.each(malformedWorkflowResponses.map(([label, data]) => ({ label, data })))
-  ('rejects malformed workflow response: $label', async ({ label, data }) => {
+test.each(malformedWorkflowResponses.map(([label, data]) => ({ label, data })))('rejects malformed workflow response: $label', async ({ label, data }) => {
     mockHttp(() => ({ status: 200, data }));
     await assert.rejects(loadWorkflow('example'), invalidResponse, label);
   });
@@ -114,8 +113,7 @@ const invalidSaveAcknowledgments = [
     ['missing conflict version', { status: 409, data: { error: conflictResponse.error } }],
 ] as const;
 
-test.each(invalidSaveAcknowledgments.map(([label, response]) => ({ label, response })))
-  ('rejects invalid save or conflict acknowledgment: $label', async ({ label, response }) => {
+test.each(invalidSaveAcknowledgments.map(([label, response]) => ({ label, response })))('rejects invalid save or conflict acknowledgment: $label', async ({ label, response }) => {
     mockHttp(() => response);
     await assert.rejects(saveWorkflow('example', workflow, currentVersion), invalidResponse, label);
   });
@@ -141,8 +139,7 @@ test('uses an HTTP status fallback for responses without a structured API error'
   });
 });
 
-test.each(['ERR_NETWORK', 'ECONNABORTED'] as const)
-  ('normalizes %s failures without exposing transport details', async (code) => {
+test.each(['ERR_NETWORK', 'ECONNABORTED'] as const)('normalizes %s failures without exposing transport details', async (code) => {
     mockHttp((config) => {
       throw new AxiosError('Raw response for internal-host.local', code, config);
     });

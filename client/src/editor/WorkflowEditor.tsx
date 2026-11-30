@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import type { WorkflowId } from '../api/workflows.ts';
 import { StepInspector } from '../components/StepInspector.tsx';
 import { ConnectionActions } from '../components/editor/ConnectionActions.tsx';
@@ -10,14 +11,17 @@ import { useWorkflowSession } from '../useWorkflowSession.ts';
 import { useWorkflowCatalog } from './useWorkflowCatalog.ts';
 import { useWorkflowEditing } from './useWorkflowEditing.ts';
 
-export function WorkflowEditor() {
-  const session = useWorkflowSession();
+export function WorkflowEditor({ initialWorkflowId, occupiedWorkflowId, onWorkflowChange, onClose, canClose }: { initialWorkflowId: WorkflowId; occupiedWorkflowId?: WorkflowId; onWorkflowChange: (id: WorkflowId) => void; onClose: () => void; canClose: boolean }) {
+  const paneRef = useRef<HTMLDivElement>(null);
+  const [closeError, setCloseError] = useState('');
+  const session = useWorkflowSession(initialWorkflowId);
   const catalog = useWorkflowCatalog();
   const { workflow, workflowId, editable, ready, analysis: { schedule, issues } } = session;
   const editing = useWorkflowEditing({
     workflow, workflowId, editable,
     undoCount: session.history.previous.length,
     dispatchHistory: session.dispatchHistory,
+    paneRef,
   });
   const { selectedStep, selectedStepIndex, selectedConnection } = editing;
   const invalidStepIndex = issues[0]?.path.match(/^steps\[(\d+)\]/)?.[1];
@@ -26,7 +30,7 @@ export function WorkflowEditor() {
 
   function switchWorkflow(id: WorkflowId) {
     void session.switchWorkflow(id).then((changed) => {
-      if (changed) editing.clearGraph();
+      if (changed) { setCloseError(''); editing.clearGraph(); onWorkflowChange(id); }
     });
   }
 
@@ -35,14 +39,17 @@ export function WorkflowEditor() {
   }
 
   return (
-    <div className="editor-shell">
+    <div className="editor-shell" ref={paneRef} tabIndex={-1} onPointerDown={() => paneRef.current?.focus({ preventScroll: true })}>
       <WorkflowHeader
-        workflows={catalog.workflows}
+        workflows={catalog.workflows.filter(({ id }) => id !== occupiedWorkflowId)}
+        onClose={() => { setCloseError(''); void session.prepareClose().then((ready) => { if (ready) onClose(); else setCloseError('Resolve unsaved or invalid changes before closing this pane.'); }); }}
+        canClose={canClose}
         workflowId={workflowId}
         canSwitch={session.canSwitch}
         saveStatus={session.saveStatus}
         onSwitch={switchWorkflow}
       />
+      {closeError && <div className="pane-close-error" role="alert">{closeError}</div>}
       <WorkflowToolbar
         workflowName={workflowName}
         editable={editable}

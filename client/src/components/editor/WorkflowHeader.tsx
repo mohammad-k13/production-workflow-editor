@@ -7,9 +7,11 @@ type WorkflowHeaderProps = {
   canSwitch: boolean;
   saveStatus: string;
   onSwitch: (id: WorkflowId) => void;
+  onClose: () => void;
+  canClose: boolean;
 };
 
-export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, onSwitch }: WorkflowHeaderProps) {
+export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, onSwitch, onClose, canClose }: WorkflowHeaderProps) {
   return (
     <header className="editor-header">
       <div className="editor-brand">
@@ -26,6 +28,7 @@ export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, o
         <span className="save-state" role="status" data-saved={saveStatus === 'All changes saved'}>
           <i aria-hidden="true" />{saveStatus}
         </span>
+        <button type="button" className="pane-close" aria-label="Close workflow pane" onClick={onClose} disabled={!canClose}>×</button>
       </div>
     </header>
   );
