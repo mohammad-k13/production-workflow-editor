@@ -1,4 +1,5 @@
 import type { WorkflowId, WorkflowMetadata } from '../../api/workflows.ts';
+import { WorkflowActionButtons, type WorkflowActions } from './WorkflowToolbar.tsx';
 import { WorkflowPicker } from '../WorkflowPicker.tsx';
 
 type WorkflowHeaderProps = {
@@ -9,9 +10,10 @@ type WorkflowHeaderProps = {
   onSwitch: (id: WorkflowId) => void;
   onClose: () => void;
   canClose: boolean;
+  actions: WorkflowActions;
 };
 
-export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, onSwitch, onClose, canClose }: WorkflowHeaderProps) {
+export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, onSwitch, onClose, canClose, actions }: WorkflowHeaderProps) {
   return (
     <header className="editor-header">
       <div className="editor-brand">
@@ -28,7 +30,13 @@ export function WorkflowHeader({ workflows, workflowId, canSwitch, saveStatus, o
         <span className="save-state" role="status" data-saved={saveStatus === 'All changes saved'}>
           <i aria-hidden="true" />{saveStatus}
         </span>
-        <button type="button" className="pane-close" aria-label="Close workflow pane" onClick={onClose} disabled={!canClose}>×</button>
+        <details className="header-action-menu">
+          <summary aria-label="Workflow actions">☰</summary>
+          <div className="header-action-menu__items" onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest('button')) event.currentTarget.parentElement?.removeAttribute('open');
+          }}><WorkflowActionButtons {...actions} /></div>
+        </details>
+        {canClose && <button type="button" className="pane-close" aria-label="Close workflow pane" onClick={onClose}>×</button>}
       </div>
     </header>
   );

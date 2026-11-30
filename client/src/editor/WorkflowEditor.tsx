@@ -48,6 +48,7 @@ export function WorkflowEditor({ initialWorkflowId, occupiedWorkflowId, onWorkfl
         canSwitch={session.canSwitch}
         saveStatus={session.saveStatus}
         onSwitch={switchWorkflow}
+        actions={{ editable, canUndo: editing.canUndo, onUndo: editing.undo, onReset: editing.resetWorkflow, onAddStep: editing.addStep }}
       />
       {closeError && <div className="pane-close-error" role="alert">{closeError}</div>}
       <WorkflowToolbar

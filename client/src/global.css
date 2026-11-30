@@ -522,15 +522,20 @@ body {
 /* Side by side workflow workspace. Each pane retains its own editor session. */
 .workflow-workspace { position:absolute; z-index:3; inset:0; display:grid; min-width:0; }
 .workflow-workspace--split { grid-template-columns:minmax(0,var(--split)) 8px minmax(0,1fr); }
-.workflow-pane { position:relative; min-width:0; overflow:hidden; }
+.workflow-pane { position:relative; min-width:0; overflow:hidden; container:workflow-pane / inline-size; }
 .workflow-pane--collapsed { min-width:0; }
 .workflow-pane--collapsed .editor-shell { visibility:hidden; pointer-events:none; }
 .pane-restore { position:absolute; z-index:5; inset:0; width:100%; border:0; padding:4px; background:rgba(130,130,140,.15); color:inherit; cursor:pointer; writing-mode:vertical-rl; white-space:nowrap; font-size:10px; }
 .pane-divider { position:relative; z-index:5; background:rgba(100,100,110,.17); cursor:col-resize; touch-action:none; }
+.workflow-workspace--resizing,.workflow-workspace--resizing * { -webkit-user-select:none; user-select:none; cursor:col-resize; }
 .pane-divider::after { content:''; position:absolute; top:50%; left:2px; width:4px; height:34px; transform:translateY(-50%); border-radius:3px; background:rgba(100,100,110,.5); }
 .pane-divider:focus-visible,.pane-restore:focus-visible { outline:2px solid currentColor; outline-offset:-2px; }
 .pane-close { border:0; border-radius:6px; width:26px; height:26px; background:transparent; color:inherit; font-size:20px; cursor:pointer; }
-.pane-close:disabled { opacity:.25; cursor:default; }
+.header-action-menu { display:none; position:relative; z-index:30; }
+.header-action-menu summary { display:grid; place-items:center; width:28px; height:28px; border:1px solid rgba(100,100,110,.25); border-radius:7px; color:inherit; background:rgba(255,255,255,.1); font-size:17px; cursor:pointer; list-style:none; }
+.header-action-menu summary::-webkit-details-marker { display:none; }
+.header-action-menu__items { position:absolute; top:calc(100% + 6px); right:0; display:grid; gap:5px; min-width:150px; padding:7px; border:1px solid rgba(100,100,110,.25); border-radius:10px; background:#f7f7f9; box-shadow:0 8px 24px #0003; }
+.header-action-menu__items .button { width:100%; text-align:left; }
 .add-pane { position:absolute; z-index:5; right:28px; bottom:24px; border:1px solid currentColor; border-radius:8px; padding:8px 12px; background:rgba(255,255,255,.8); color:inherit; cursor:pointer; }
 .workflow-workspace--split .editor-shell { padding:12px; }
 .workflow-workspace--split .editor-brand { min-width:0; }
@@ -555,9 +560,10 @@ body {
 @media (prefers-color-scheme:dark) { .pane-close-error { background:#272020; color:#ffb6ac; } }
 .workflow-workspace--collapse-first { grid-template-columns:34px 8px minmax(0,1fr); }
 .workflow-workspace--collapse-second { grid-template-columns:minmax(0,1fr) 8px 34px; }
-.add-pane-wrap { position:absolute; z-index:5; right:28px; bottom:24px; display:grid; gap:6px; }
+.add-pane-wrap { position:absolute; z-index:5; right:28px; bottom:24px; }
 .add-pane-wrap .add-pane { position:static; }
-.add-pane-menu { display:grid; border:1px solid currentColor; border-radius:8px; padding:4px; background:rgba(255,255,255,.94); }
+.add-pane-menu { position:absolute; top:calc(100% + 6px); right:0; display:grid; min-width:100%; border:1px solid currentColor; border-radius:8px; padding:4px; background:rgba(255,255,255,.94); box-shadow:0 8px 24px #0002; }
+.add-pane-menu--above { top:auto; bottom:calc(100% + 6px); }
 .add-pane-menu button { border:0; border-radius:5px; padding:8px 10px; background:transparent; color:inherit; text-align:left; cursor:pointer; }
 .add-pane-menu button:hover,.add-pane-menu button:focus-visible { background:rgba(100,100,110,.12); }
 @media (max-width:760px) { .add-pane-wrap { right:15px; bottom:15px; } }
@@ -565,3 +571,24 @@ body {
 .workflow-workspace--split > .workflow-pane:first-child { grid-column:1; grid-row:1; }
 .workflow-workspace--split > .workflow-pane:nth-child(2) { grid-column:3; grid-row:1; }
 .workflow-workspace--split > .pane-divider { grid-column:2; grid-row:1; }
+@container workflow-pane (max-width: 15vw) {
+  .editor-shell { grid-template-rows:auto auto minmax(0,1fr) auto; padding:8px; }
+  .editor-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px; padding-bottom:8px; }
+  .editor-brand { min-width:0; }
+  .editor-brand__mark { width:26px; height:26px; }
+  .editor-brand div { display:none; }
+  .workflow-picker { grid-column:1 / -1; grid-row:2; min-width:0; }
+  .workflow-picker__trigger { box-sizing:border-box; min-width:0; width:100%; }
+  .header-actions { grid-column:2; grid-row:1; min-width:0; gap:3px; }
+  .save-state { font-size:0; }
+  .header-action-menu { display:block; }
+  .toolbar-actions { display:none; }
+  .editor-toolbar { padding:8px 2px; }
+  .editor-toolbar h1 { font-size:14px; }
+  .editor-toolbar p { display:none; }
+  .workflow-workspace--split .workflow-summary { grid-template-columns:minmax(0,1fr); gap:8px; max-height:min(36vh,230px); overflow:auto; padding:9px; }
+  .summary-stats { padding-right:0; }
+  .summary-metric { padding:0 8px; }
+  .critical-path { border-left:0; border-top:1px solid currentColor; padding:8px 0 0; }
+}
+@media (prefers-color-scheme:dark) { .header-action-menu__items { background:#29292d; } }
